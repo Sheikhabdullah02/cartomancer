@@ -1,0 +1,178 @@
+{
+  "run_timestamp_utc": "2026-11-04 17:24:25",
+  "spark_version": "3.5.3",
+  "python_version": "3.13.18",
+  "total_seconds": 147.63377118110657,
+  "stage_seconds": {
+    "1-2 ingestion and timestamp normalisation": 9.997562170028687,
+    "3 event quality assessment": 23.499912977218628,
+    "4 prediction anchor extraction": 4.561030626296997,
+    "5-6 historical snapshots and feature registry evaluation": 44.33029294013977,
+    "7 purchase outcome labelling": 0.12046027183532715,
+    "8 temporal partitioning": 3.853947162628174,
+    "9 leakage and integrity audit": 49.11063599586487,
+    "10 export and reproducibility": 8.724492311477661
+  },
+  "counts": {
+    "raw events": 2756101,
+    "events after cleaning": 2755641,
+    "anchors (all first add-to-carts)": 62025,
+    "anchors excluded: 24h outcome window beyond end of log": 233,
+    "final feature table rows": 61792,
+    "train": 42685,
+    "validation": 8862,
+    "test": 9269,
+    "purged (24h guard bands, flagged in table)": 976,
+    "positive targets (full table)": 18443
+  },
+  "class_distribution": [
+    {
+      "split": "train",
+      "rows": 42685,
+      "positives": 12961,
+      "rate": 0.3036429659130842,
+      "from": "2015-05-03 03:00:04",
+      "to": "2015-08-03 04:20:25"
+    },
+    {
+      "split": "validation",
+      "rows": 8862,
+      "positives": 2579,
+      "rate": 0.2910178289325209,
+      "from": "2015-08-04 04:31:09",
+      "to": "2015-08-25 05:28:50"
+    },
+    {
+      "split": "test",
+      "rows": 9269,
+      "positives": 2602,
+      "rate": 0.2807206818427015,
+      "from": "2015-08-26 05:32:00",
+      "to": "2015-09-17 02:58:53"
+    }
+  ],
+  "boundaries": {
+    "b1_utc": "2015-08-04 04:31:09",
+    "b2_utc": "2015-08-26 05:32:00",
+    "log_end_utc": "2015-09-18 02:59:47",
+    "b1_ms": 1438662669497,
+    "b2_ms": 1440567120244
+  },
+  "checks": [
+    {
+      "check": "anchors: one per visitor-item pair, none null, none preceded by an earlier add-to-cart",
+      "passed": true,
+      "detail": "{'anchor_rows': 62025, 'distinct_addtocart_pairs': 62025, 'pairs_with_more_than_one_anchor': 0, 'null_key_rows': 0, 'addtocarts_earlier_than_anchor': 0}"
+    },
+    {
+      "check": "feature rows == anchor rows (no row multiplication through joins)",
+      "passed": true,
+      "detail": "feature rows=61792, anchors=61792"
+    },
+    {
+      "check": "one row per anchor",
+      "passed": true,
+      "detail": "table rows=61792, expected anchors=61792"
+    },
+    {
+      "check": "anchor_id unique",
+      "passed": true,
+      "detail": "distinct anchor_id vs 61792"
+    },
+    {
+      "check": "visitor-item pair unique (first add-to-cart only)",
+      "passed": true,
+      "detail": "distinct pairs=61792"
+    },
+    {
+      "check": "visitor-item-anchor unique",
+      "passed": true,
+      "detail": "distinct triples=61792"
+    },
+    {
+      "check": "no null identifiers/timestamps",
+      "passed": true,
+      "detail": "rows with null id/ts=0"
+    },
+    {
+      "check": "target is binary and non-null",
+      "passed": true,
+      "detail": "invalid target rows=0"
+    },
+    {
+      "check": "no negative counts/durations",
+      "passed": true,
+      "detail": "offenders=none"
+    },
+    {
+      "check": "recency > 0 (same-timestamp events excluded)",
+      "passed": true,
+      "detail": "rows with recency<=0: 0"
+    },
+    {
+      "check": "partitions are disjoint subsets of the table",
+      "passed": true,
+      "detail": "partition rows=60816, table rows=61792, purged=976"
+    },
+    {
+      "check": "no anchor appears in two partitions",
+      "passed": true,
+      "detail": "union distinct vs sum"
+    },
+    {
+      "check": "identical schema across partitions",
+      "passed": true,
+      "detail": "52 columns"
+    },
+    {
+      "check": "chronological order incl. 24h purge",
+      "passed": true,
+      "detail": "train max=1438575625005, val=1438662669497..1440480530329, test min=1440567120244, b1=1438662669497, b2=1440567120244"
+    },
+    {
+      "check": "class balance plausible (0 < positive rate < 50% in every partition)",
+      "passed": true,
+      "detail": "train=0.3036, validation=0.2910, test=0.2807"
+    },
+    {
+      "check": "target re-derived independently (timestamp interval join)",
+      "passed": true,
+      "detail": "mismatching rows=0"
+    },
+    {
+      "check": "brute-force join reconciliation of base historical features",
+      "passed": true,
+      "detail": "38 base features x 6165 sampled anchors; mismatching features=none"
+    },
+    {
+      "check": "future-invariance (features unchanged when all events after a cutoff are deleted)",
+      "passed": true,
+      "detail": "30896 anchors at/before cutoff recomputed; differing features=none"
+    },
+    {
+      "check": "parquet round trip identical (content hash)",
+      "passed": true,
+      "detail": "hash in-memory=-335691773750, hash re-read=-335691773750, rows=61792"
+    },
+    {
+      "check": "partition parquet files hold all partition rows",
+      "passed": true,
+      "detail": "rows on disk=60816"
+    },
+    {
+      "check": "deterministic: second end-to-end recomputation gives identical table",
+      "passed": true,
+      "detail": "hash run1=-335691773750, hash run2=-335691773750"
+    }
+  ],
+  "all_passed": true,
+  "n_features": 45,
+  "limitations": [
+    "Single-machine local Spark run; no cluster scaling was measured.",
+    "Retailrocket has no sequence numbers: events sharing a millisecond cannot be ordered and are treated as unavailable.",
+    "Anchors in the final 24h of the log are excluded because their outcome window is unobserved (right-censoring).",
+    "Visitors/items can appear in several partitions (time-based, not entity-based split); history for later partitions legitimately includes earlier ones.",
+    "Retailrocket visitor ids are cookie-like and may fragment one person across several ids; purchases by a different id of the same person are invisible to the target.",
+    "Purged 24h guard bands before each split boundary are not part of any partition."
+  ]
+}
