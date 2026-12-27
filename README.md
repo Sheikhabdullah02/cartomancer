@@ -12,6 +12,8 @@ The hard part is not letting the future slip into the data. A model that has see
 | Features per row | 45 |
 | Bought within 24 hours | 29.8% |
 
+![The table split by time into training, validation and test, with a 24-hour gap between them](reports/split-by-time.png)
+
 ## How it keeps the future out
 
 - Every feature stops one millisecond before the moment of prediction. Events that share that exact millisecond are left out too, because the log can't say which came first.
