@@ -1,4 +1,4 @@
-# Cartomancer
+# Cartomancer: a PySpark pipeline for purchase prediction
 
 A Spark pipeline that turns 2.76 million online shop events into a table ready for machine learning. The question it prepares for: **when someone first puts an item in their cart, will they buy it within 24 hours?**
 
